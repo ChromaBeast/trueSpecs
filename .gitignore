@@ -1,0 +1,47 @@
+# General
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.bak
+*.tmp
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.pub-cache/
+.pub/
+android/local.properties
+android/gradle/
+android/.gradle
+android/app/build/
+ios/.generated/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_assets/
+ios/Runner/GeneratedPluginRegistrant.*
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+macos/flutter/ephemeral/
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+true_specs_core/bin/
+
+# Project Specific
+true_specs_app/build/
+true_specs_core/inspector.exe
+build/
+
+# Node
+node_modules/
