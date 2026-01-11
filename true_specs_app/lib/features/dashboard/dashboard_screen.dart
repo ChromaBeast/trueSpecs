@@ -180,13 +180,13 @@ class DashboardScreen extends GetView<DashboardController> {
               // Logo
               Row(
                 children: [
-                  Icon(
-                    LucideIcons.shieldCheck,
-                    size: 24,
-                    color: theme.colorScheme.primary,
+                  Image.asset(
+                    'assets/images/logo.png',
+                    width: 32,
+                    height: 32,
                   ),
                   const SizedBox(width: 10),
-                  Text('True-Specs', style: theme.textTheme.h4),
+                  Text('True Specs', style: theme.textTheme.h4),
                 ],
               ),
               const SizedBox(height: 48),
@@ -244,8 +244,9 @@ class DashboardScreen extends GetView<DashboardController> {
                   placeholder: const Text('Test Size'),
                   initialValue: controller.selectedStorageSizeGB.value,
                   onChanged: (val) {
-                    if (val != null)
+                    if (val != null) {
                       controller.selectedStorageSizeGB.value = val;
+                    }
                   },
                   options: const [
                     ShadOption(value: 1.0, child: Text('1 GB')),
@@ -531,7 +532,7 @@ class DashboardScreen extends GetView<DashboardController> {
 
         // GPU
         _ComponentRow(
-          icon: LucideIcons.monitor,
+          icon: LucideIcons.gamepad,
           title: 'Graphics',
           name: controller.gpuName,
           status: controller.gpuStatus,
