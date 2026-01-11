@@ -238,6 +238,54 @@ class DashboardScreen extends GetView<DashboardController> {
                 ),
               ),
               const SizedBox(height: 12),
+              // Storage Benchmark Size
+              Obx(
+                () => ShadSelect<double>(
+                  placeholder: const Text('Test Size'),
+                  initialValue: controller.selectedStorageSizeGB.value,
+                  onChanged: (val) {
+                    if (val != null)
+                      controller.selectedStorageSizeGB.value = val;
+                  },
+                  options: const [
+                    ShadOption(value: 1.0, child: Text('1 GB')),
+                    ShadOption(value: 4.0, child: Text('4 GB')),
+                    ShadOption(value: 8.0, child: Text('8 GB')),
+                    ShadOption(value: 16.0, child: Text('16 GB')),
+                  ],
+                  selectedOptionBuilder: (context, value) =>
+                      Text('Size: ${value.toInt()} GB'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Obx(
+                () => ShadButton.secondary(
+                  width: double.infinity,
+                  onPressed: controller.isStorageBenchmarkRunning.value
+                      ? null
+                      : controller.runStorageBenchmark,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (controller.isStorageBenchmarkRunning.value)
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      else
+                        const Icon(LucideIcons.hardDrive, size: 16),
+                      const SizedBox(width: 8),
+                      Text(
+                        controller.isStorageBenchmarkRunning.value
+                            ? 'Testing...'
+                            : 'Run Storage Test',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               ShadButton.outline(
                 width: double.infinity,
                 onPressed: controller.startAudit,
@@ -435,6 +483,26 @@ class DashboardScreen extends GetView<DashboardController> {
                 ('Size', '${drive.sizeGB.toStringAsFixed(0)} GB'),
                 ('Type', drive.mediaType),
                 ('Power-On', '${drive.powerOnDays} days'),
+                if (drive.seqReadSpeedMBps != null)
+                  (
+                    'Seq Read',
+                    '${drive.seqReadSpeedMBps!.toStringAsFixed(0)} MB/s',
+                  ),
+                if (drive.seqWriteSpeedMBps != null)
+                  (
+                    'Seq Write',
+                    '${drive.seqWriteSpeedMBps!.toStringAsFixed(0)} MB/s',
+                  ),
+                if (drive.randReadSpeedMBps != null)
+                  (
+                    'Rnd Read',
+                    '${drive.randReadSpeedMBps!.toStringAsFixed(1)} MB/s',
+                  ),
+                if (drive.randWriteSpeedMBps != null)
+                  (
+                    'Rnd Write',
+                    '${drive.randWriteSpeedMBps!.toStringAsFixed(1)} MB/s',
+                  ),
               ],
             ),
           );

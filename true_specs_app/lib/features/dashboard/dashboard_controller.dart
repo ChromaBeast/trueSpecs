@@ -11,6 +11,8 @@ class DashboardController extends GetxController {
   // Observable states
   final isLoading = false.obs;
   final isBenchmarkRunning = false.obs;
+  final isStorageBenchmarkRunning = false.obs;
+  final selectedStorageSizeGB = 1.0.obs;
   final loadingMessage = 'Initializing...'.obs;
   final errorMessage = ''.obs;
   final Rx<AuditResult?> auditResult = Rx<AuditResult?>(null);
@@ -59,7 +61,8 @@ class DashboardController extends GetxController {
 
   // CPU getters
   String get cpuName => auditResult.value?.cpu?.name ?? 'Unknown CPU';
-  String get cpuCores => '${auditResult.value?.cpu?.cores ?? 0} cores';
+  String get cpuCores =>
+      '${auditResult.value?.cpu?.cores ?? 0} Cores / ${auditResult.value?.cpu?.logicalCores ?? 0} Threads';
   String get cpuSpeed =>
       '${((auditResult.value?.cpu?.maxClockSpeedMHz ?? 0) / 1000).toStringAsFixed(1)} GHz';
 
@@ -239,6 +242,107 @@ class DashboardController extends GetxController {
     }
   }
 
+  /// Run Storage benchmark (System Drive)
+  /// Run Storage benchmark (All Drives)
+  Future<void> runStorageBenchmark() async {
+    if (isStorageBenchmarkRunning.value) return;
+
+    isStorageBenchmarkRunning.value = true;
+    try {
+      if (!_goBridge.isRunning) {
+        await _goBridge.start();
+      }
+
+      if (auditResult.value?.storage?.drives.isNotEmpty != true) {
+        throw Exception("No drives detected.");
+      }
+
+      final currentDrives = List<DriveInfo>.from(
+        auditResult.value!.storage!.drives,
+      );
+      int successCount = 0;
+      List<String> summary = [];
+
+      for (int i = 0; i < currentDrives.length; i++) {
+        final drive = currentDrives[i];
+        // Skip if no mount points (cannot benchmark raw physical disk easily without admin/destructive risk)
+        if (drive.mountPoints.isNotEmpty) {
+          final targetPath = drive.mountPoints.first;
+          try {
+            final result = await _goBridge.runStorageBenchmark(
+              targetPath: targetPath,
+              fileSizeGB: selectedStorageSizeGB.value,
+            );
+            final readSpeed = (result['readMBps'] as num?)?.toDouble();
+            final writeSpeed = (result['writeMBps'] as num?)?.toDouble();
+            final randRead = (result['randReadMBps'] as num?)?.toDouble();
+            final randWrite = (result['randWriteMBps'] as num?)?.toDouble();
+
+            currentDrives[i] = DriveInfo(
+              model: drive.model,
+              mediaType: drive.mediaType,
+              sizeGB: drive.sizeGB,
+              healthScore: drive.healthScore,
+              powerOnHours: drive.powerOnHours,
+              powerOnDays: drive.powerOnDays,
+              smartStatus: drive.smartStatus,
+              mountPoints: drive.mountPoints,
+              seqReadSpeedMBps: readSpeed,
+              seqWriteSpeedMBps: writeSpeed,
+              randReadSpeedMBps: randRead,
+              randWriteSpeedMBps: randWrite,
+            );
+            successCount++;
+            summary.add(
+              "${drive.mountPoints.first}: ${readSpeed?.toInt()}/${writeSpeed?.toInt()} MB/s",
+            );
+          } catch (e) {
+            summary.add("${drive.mountPoints.first}: Failed");
+          }
+        }
+      }
+
+      if (successCount > 0) {
+        final updatedStorage = StorageInfo(
+          drives: currentDrives,
+          healthStatus: auditResult.value!.storage!.healthStatus,
+        );
+
+        auditResult.value = AuditResult(
+          cpu: auditResult.value!.cpu,
+          ram: auditResult.value!.ram,
+          storage: updatedStorage,
+          battery: auditResult.value!.battery,
+          gpu: auditResult.value!.gpu,
+          display: auditResult.value!.display,
+          security: auditResult.value!.security,
+          timestamp: auditResult.value!.timestamp,
+        );
+
+        Get.snackbar(
+          'Detailed Speed Test Complete',
+          summary.join("\n"),
+          backgroundColor: Colors.green.withValues(alpha: 0.1),
+          colorText: Colors.green,
+          duration: const Duration(seconds: 5),
+        );
+      } else {
+        throw Exception(
+          "No benchmarkable volumes found (missing drive letters?).",
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Speed Test Failed',
+        e.toString(),
+        backgroundColor: Colors.red.withValues(alpha: 0.1),
+        colorText: Colors.red,
+      );
+    } finally {
+      isStorageBenchmarkRunning.value = false;
+    }
+  }
+
   @override
   void onClose() {
     _goBridge.stop();
@@ -287,6 +391,7 @@ class DashboardController extends GetxController {
             powerOnHours: 2847,
             powerOnDays: 118,
             smartStatus: 'OK',
+            mountPoints: ['C:'],
           ),
         ],
         healthStatus: 'Good',

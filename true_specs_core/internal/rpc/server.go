@@ -63,6 +63,7 @@ func NewServer() *Server {
 	s.handlers["getBatteryInfo"] = battery.GetInfo
 	s.handlers["getGPUInfo"] = gpu.GetInfo
 	s.handlers["runGPUBenchmark"] = gpu.RunBenchmark
+	s.handlers["runStorageBenchmark"] = storage.RunBenchmark
 	s.handlers["getDisplayInfo"] = display.GetInfo
 	s.handlers["checkSecurity"] = security.CheckAll
 	s.handlers["runFullAudit"] = s.runFullAudit

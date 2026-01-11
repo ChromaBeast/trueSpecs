@@ -201,6 +201,11 @@ class DriveInfo {
   final int powerOnHours;
   final int powerOnDays;
   final String smartStatus;
+  final double? seqReadSpeedMBps;
+  final double? seqWriteSpeedMBps;
+  final double? randReadSpeedMBps;
+  final double? randWriteSpeedMBps;
+  final List<String> mountPoints;
 
   DriveInfo({
     required this.model,
@@ -210,6 +215,11 @@ class DriveInfo {
     required this.powerOnHours,
     required this.powerOnDays,
     required this.smartStatus,
+    required this.mountPoints,
+    this.seqReadSpeedMBps,
+    this.seqWriteSpeedMBps,
+    this.randReadSpeedMBps,
+    this.randWriteSpeedMBps,
   });
 
   factory DriveInfo.fromJson(Map<String, dynamic> json) {
@@ -221,6 +231,13 @@ class DriveInfo {
       powerOnHours: json['powerOnHours'] ?? 0,
       powerOnDays: json['powerOnDays'] ?? 0,
       smartStatus: json['smartStatus'] ?? 'Unknown',
+      seqReadSpeedMBps: (json['seqReadSpeedMBps'] as num?)?.toDouble(),
+      seqWriteSpeedMBps: (json['seqWriteSpeedMBps'] as num?)?.toDouble(),
+      randReadSpeedMBps: (json['randReadMBps'] as num?)?.toDouble(),
+      randWriteSpeedMBps: (json['randWriteMBps'] as num?)?.toDouble(),
+      mountPoints:
+          (json['mountPoints'] as List?)?.map((e) => e.toString()).toList() ??
+          [],
     );
   }
 }

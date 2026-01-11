@@ -208,6 +208,18 @@ class GoBridgeService {
     return Map<String, dynamic>.from(await call('checkSecurity', null));
   }
 
+  Future<Map<String, dynamic>> runStorageBenchmark({
+    String? targetPath,
+    double fileSizeGB = 1.0,
+  }) async {
+    return Map<String, dynamic>.from(
+      await call('runStorageBenchmark', {
+        if (targetPath != null) 'targetPath': targetPath,
+        'fileSizeGB': fileSizeGB,
+      }),
+    );
+  }
+
   Future<Map<String, dynamic>> runFullAudit() async {
     return Map<String, dynamic>.from(await call('runFullAudit', null));
   }
